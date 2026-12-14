@@ -1,4 +1,4 @@
-import { Progress, Tooltip } from "antd";
+import { Tooltip } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
   ArrowDown01Icon,
@@ -122,10 +122,62 @@ function parseLeadScore(value?: string | number | null) {
   return Number.isFinite(score) ? score : null;
 }
 
-function scoreBarColor(score: number) {
-  if (score >= 75) return "#16a34a";
-  if (score >= 45) return "#d97706";
-  return "#e11d48";
+/** Score ring colors: ≤30 red, ≤70 blue, else green. */
+function scoreRingColor(score: number) {
+  if (score <= 30) return "#ef4444";
+  if (score <= 70) return "#3b82f6";
+  return "#22c55e";
+}
+
+function LeadScoreRing({ score, size = 44 }: { score: number; size?: number }) {
+  const color = scoreRingColor(score);
+  const viewBox = 44;
+  const center = viewBox / 2;
+  const strokeWidth = 4;
+  const radius = 16;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (score / 100) * circumference;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${viewBox} ${viewBox}`}
+      className="shrink-0"
+      aria-label={`Score ${score}%`}
+    >
+      <circle
+        cx={center}
+        cy={center}
+        r={radius}
+        fill="none"
+        stroke="#e5e7eb"
+        strokeWidth={strokeWidth}
+      />
+      <circle
+        cx={center}
+        cy={center}
+        r={radius}
+        fill="none"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+        transform={`rotate(-90 ${center} ${center})`}
+      />
+      <text
+        x={center}
+        y={center}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fill={color}
+        style={{ fontSize: "11px", fontWeight: 700 }}
+      >
+        {score}%
+      </text>
+    </svg>
+  );
 }
 
 function followUpPrimaryClass(
@@ -414,24 +466,15 @@ export function getLeadColumns({
       title: "Score",
       dataIndex: "score",
       key: "score",
-      width: 140,
+      width: 72,
+      align: "center",
       render: (value: string | undefined) => {
         const score = parseLeadScore(value);
         if (score == null) return <span className="text-text-faint">—</span>;
         const clamped = Math.max(0, Math.min(100, Math.round(score)));
         return (
-          <div className="flex min-w-[110px] items-center gap-2">
-            <span className="w-7 shrink-0 text-[13px] font-semibold tabular-nums text-text">
-              {clamped}
-            </span>
-            <Progress
-              percent={clamped}
-              showInfo={false}
-              size="small"
-              strokeColor={scoreBarColor(clamped)}
-              trailColor="#e5e7eb"
-              className="m-0 min-w-0 flex-1 leading-none [&_.ant-progress-bg]:rounded-full [&_.ant-progress-inner]:rounded-full"
-            />
+          <div className="flex items-center justify-center py-0.5">
+            <LeadScoreRing score={clamped} />
           </div>
         );
       },
