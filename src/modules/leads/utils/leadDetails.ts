@@ -175,7 +175,11 @@ export const LEAD_MORE_TABS: Array<{ key: LeadMoreTabKey; label: string }> = [
 ];
 
 /** @deprecated Use LeadWorkspaceTabKey */
-export type LeadTabKey = LeadWorkspaceTabKey | LeadMoreTabKey | "study" | "timeline";
+export type LeadTabKey =
+  | LeadWorkspaceTabKey
+  | LeadMoreTabKey
+  | "study"
+  | "timeline";
 
 /** @deprecated Use LEAD_DETAILS_TABS */
 export const LEAD_TABS = LEAD_DETAILS_TABS.map(({ key, label }) => ({
@@ -228,7 +232,8 @@ export function resolveLeadDetailsTabs(
   const visible = LEAD_DETAILS_TABS.filter(
     (tab) => roleAllowsTab(tab, role) && permissionAllowsTab(tab.key, access),
   ).map((tab) => {
-    const override = role === "accountant" ? ACCOUNTANT_TAB_OVERRIDES[tab.key] : undefined;
+    const override =
+      role === "accountant" ? ACCOUNTANT_TAB_OVERRIDES[tab.key] : undefined;
     const placed = override ? { ...tab, ...override } : tab;
     return withBadgeCount(placed, counts);
   });
@@ -245,10 +250,11 @@ export function parseLeadDetailsTab(
   section?: string | null,
 ): LeadWorkspaceTabKey | null {
   if (tab === "more") {
-    return section ? LEAD_TAB_ALIASES[section] ?? null : null;
+    return section ? (LEAD_TAB_ALIASES[section] ?? null) : null;
   }
   if (tab && LEAD_TAB_ALIASES[tab]) return LEAD_TAB_ALIASES[tab];
-  if (!tab && section && LEAD_TAB_ALIASES[section]) return LEAD_TAB_ALIASES[section];
+  if (!tab && section && LEAD_TAB_ALIASES[section])
+    return LEAD_TAB_ALIASES[section];
   return null;
 }
 
@@ -265,10 +271,7 @@ export function resolveActiveLeadTab(input: {
     if (parsed && visible.has(parsed)) return parsed;
     return "overview";
   }
-  if (
-    input.storedKey &&
-    visible.has(input.storedKey as LeadWorkspaceTabKey)
-  ) {
+  if (input.storedKey && visible.has(input.storedKey as LeadWorkspaceTabKey)) {
     return input.storedKey as LeadWorkspaceTabKey;
   }
   return "overview";
@@ -358,7 +361,10 @@ export const FOLLOW_UP_SOON_MS = 24 * 60 * 60 * 1000;
 
 export type FollowUpCountdownUrgency = "safe" | "soon" | "overdue";
 
-export function followUpCountdownParts(dueAt?: string | null, now = Date.now()) {
+export function followUpCountdownParts(
+  dueAt?: string | null,
+  now = Date.now(),
+) {
   if (!dueAt) return null;
   const due = new Date(dueAt).getTime();
   if (Number.isNaN(due)) return null;
@@ -626,9 +632,8 @@ function followUpLifecycleTitle(
     followUpType === "meeting" ||
     mentionsMeeting(action, details, outcome, followUpType);
 
-  const label = (
-    verb: "added" | "completed" | "rescheduled" | "cancelled",
-  ) => (isMeeting ? `Meeting ${verb}` : `Follow-up ${verb}`);
+  const label = (verb: "added" | "completed" | "rescheduled" | "cancelled") =>
+    isMeeting ? `Meeting ${verb}` : `Follow-up ${verb}`;
 
   if (
     key === "FOLLOW_UP_COMPLETED" ||
@@ -831,9 +836,7 @@ export function isNoteActivity(
     return false;
   }
   return (
-    key === "NOTE" ||
-    key.startsWith("LEAD_NOTE") ||
-    label.startsWith("note ")
+    key === "NOTE" || key.startsWith("LEAD_NOTE") || label.startsWith("note ")
   );
 }
 
@@ -858,7 +861,8 @@ export function activityTitle(
     text.startsWith("status changed") ||
     text.includes("status changed from");
 
-  if (key === "LEAD_CLOSED" || metaEvent === "LEAD_CLOSED") return "Lead closed";
+  if (key === "LEAD_CLOSED" || metaEvent === "LEAD_CLOSED")
+    return "Lead closed";
   if (key === "LEAD_REOPENED" || metaEvent === "LEAD_REOPENED")
     return "Lead reopened";
   if (looksLikeStatusChange) return "Status changed";
@@ -873,12 +877,7 @@ export function activityTitle(
   ) {
     return "Lead Handover to counselor";
   }
-  const documentTitle = documentLifecycleTitle(
-    key,
-    outcome,
-    details,
-    metadata,
-  );
+  const documentTitle = documentLifecycleTitle(key, outcome, details, metadata);
   if (documentTitle) return documentTitle;
 
   if (key === "LEAD_NOTE_PINNED") return "Note Pinned";
@@ -963,7 +962,10 @@ export function activityTitle(
     return "Service offer updated";
   }
   if (key.includes("DOCUMENT")) {
-    return documentLifecycleTitle(key, outcome, details, metadata) || "Document updated";
+    return (
+      documentLifecycleTitle(key, outcome, details, metadata) ||
+      "Document updated"
+    );
   }
   if (key.includes("PAYMENT")) return "Payment updated";
 
